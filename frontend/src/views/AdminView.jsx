@@ -24,7 +24,10 @@ export default function AdminView() {
             price: Number(fd.get('price')), image: fd.get('image'),
             category: fd.get('category'),
         };
-        if (editing.id) await updateProduct(editing.id, prod);
+
+        const targetId = editing.id || editing._id;
+
+        if (targetId) await updateProduct(targetId, prod);
         else await addProduct(prod);
         setEditing(null);
     };
@@ -170,7 +173,7 @@ export default function AdminView() {
                                             <td className="p-4">
                                                 <div className="flex items-center justify-end gap-2">
                                                     <button onClick={() => setEditing(p)} className="p-2 rounded-lg transition-all" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => { e.currentTarget.style.color = '#60a5fa'; e.currentTarget.style.background = 'rgba(96,165,250,0.1)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'transparent'; }}><Edit2 size={15} /></button>
-                                                    <button onClick={() => deleteProduct(p.id)} className="p-2 rounded-lg transition-all" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => { e.currentTarget.style.color = '#f87171'; e.currentTarget.style.background = 'rgba(248,113,113,0.1)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'transparent'; }}><Trash2 size={15} /></button>
+                                                    <button onClick={() => deleteProduct(p.id || p._id)} className="p-2 rounded-lg transition-all" style={{ color: 'var(--text-muted)' }} onMouseEnter={e => { e.currentTarget.style.color = '#f87171'; e.currentTarget.style.background = 'rgba(248,113,113,0.1)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'transparent'; }}><Trash2 size={15} /></button>
                                                 </div>
                                             </td>
                                         </tr>

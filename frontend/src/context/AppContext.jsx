@@ -54,7 +54,14 @@ const API_URL = 'http://localhost:5000/api';
 
 export function AppProvider({ children }) {
     const [lang, setLang] = useState('en');
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(() => {
+        try {
+            const savedUser = localStorage.getItem('electroUser');
+            return savedUser ? JSON.parse(savedUser) : null;
+        } catch {
+            return null;
+        }
+    });
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState([]);
     const [orders, setOrders] = useState([]);
@@ -78,23 +85,48 @@ export function AppProvider({ children }) {
 
     const login = async (email, password) => {
         try {
-            const res = await fetch(`${API_URL}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+            const res = await fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
             const data = await res.json();
-            if (data.success) setUser({ role: data.role, name: data.name, token: data.token });
+            if (data.success) {
+                const userData = { role: data.role, name: data.name, token: data.token };
+                setUser(userData);
+                // 2. Save to LocalStorage on successful login
+                localStorage.setItem('electroUser', JSON.stringify(userData));
+            }
             return data;
-        } catch { return { success: false, message: 'Server Error' }; }
+        } catch (err) {
+            return { success: false, message: 'Server Error' };
+        }
     };
 
     const signup = async (name, email, password) => {
         try {
-            const res = await fetch(`${API_URL}/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) });
+            const res = await fetch(`${API_URL}/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
             const data = await res.json();
-            if (data.success) setUser({ role: data.role, name: data.name, token: data.token });
+            if (data.success) {
+                const userData = { role: data.role, name: data.name, token: data.token };
+                setUser(userData);
+                // 3. Save to LocalStorage on successful signup
+                localStorage.setItem('electroUser', JSON.stringify(userData));
+            }
             return data;
-        } catch { return { success: false, message: 'Server Error' }; }
+        } catch (err) {
+            return { success: false, message: 'Server Error' };
+        }
     };
 
-    const logout = () => setUser(null);
+    const logout = () => {
+        setUser(null);
+        localStorage.removeItem('electroUser');
+    };
 
     // Cart helpers — support quantity
     const addToCart = (product) => {
@@ -141,18 +173,50 @@ export function AppProvider({ children }) {
     };
 
     const addProduct = async (prod) => {
-        const res = await fetch(`${API_URL}/products`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(prod) });
-        const newProd = await res.json();
-        setProducts(prev => [...prev, newProd]);
+        const res = await fetch(`${API_URL}/products`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${user?.token}`
+            },
+            body: JSON.stringify(prod)
+        });
+
+        if (res.ok) {
+            const newProd = await res.json();
+            setProducts(prev => [...prev, newProd]);
+        } else {
+            alert("Not authorized to add products.");
+        }
     };
+
     const updateProduct = async (id, updatedProd) => {
-        const res = await fetch(`${API_URL}/products/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updatedProd) });
-        const savedProd = await res.json();
-        setProducts(prev => prev.map(p => p.id === id ? savedProd : p));
+        const res = await fetch(`${API_URL}/products/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${user?.token}`
+            },
+            body: JSON.stringify(updatedProd)
+        });
+
+        if (res.ok) {
+            const savedProd = await res.json();
+            setProducts(prev => prev.map(p => p.id === id ? savedProd : p));
+        }
     };
+
     const deleteProduct = async (id) => {
-        await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
-        setProducts(prev => prev.filter(p => p.id !== id));
+        const res = await fetch(`${API_URL}/products/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${user?.token}` }
+        });
+
+        if (res.ok) {
+            setProducts(prev => prev.filter(p => p.id !== id));
+        } else {
+            alert("Not authorized to delete products.");
+        }
     };
 
     return (

@@ -3,7 +3,10 @@ const Product = require('../models/Product');
 const getProducts = async (req, res) => {
     try {
         const products = await Product.find();
-        res.json(products.map(p => ({ ...p._doc, id: p._id })));
+        res.json(products.map(p => {
+            const obj = p.toObject();
+            return { ...obj, id: obj._id };
+        }));
     } catch (err) {
         res.status(500).json({ message: 'Server error' });
     }
@@ -12,7 +15,8 @@ const getProducts = async (req, res) => {
 const createProduct = async (req, res) => {
     try {
         const newProduct = await Product.create(req.body);
-        res.status(201).json({ ...newProduct._doc, id: newProduct._id });
+        const obj = newProduct.toObject();
+        res.status(201).json({ ...obj, id: obj._id });
     } catch (err) {
         res.status(500).json({ message: 'Server error' });
     }
@@ -21,12 +25,14 @@ const createProduct = async (req, res) => {
 const updateProduct = async (req, res) => {
     try {
         const updatedProduct = await Product.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { returnDocument: 'after' }
+            req.params.id, req.body, { returnDocument: 'after' }
         );
-        if (updatedProduct) res.json({ ...updatedProduct._doc, id: updatedProduct._id });
-        else res.status(404).json({ message: 'Product not found' });
+        if (updatedProduct) {
+            const obj = updatedProduct.toObject();
+            res.json({ ...obj, id: obj._id });
+        } else {
+            res.status(404).json({ message: 'Product not found' });
+        }
     } catch (err) {
         res.status(500).json({ message: 'Server error' });
     }
