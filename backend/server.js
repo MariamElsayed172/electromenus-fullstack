@@ -36,11 +36,6 @@ const seedDatabase = async () => {
                 image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=500&fit=crop'
             },
             {
-                nameEn: 'Pizza', nameAr: 'بيتزا',
-                price: 220, category: 'pizza',
-                image: 'https://images.unsplash.com/photo-1513104890e38-7c73143873b1?w=500&h=500&fit=crop'
-            },
-            {
                 nameEn: 'Pasta', nameAr: 'باستا',
                 price: 150, category: 'pasta',
                 image: 'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=500&h=500&fit=crop'

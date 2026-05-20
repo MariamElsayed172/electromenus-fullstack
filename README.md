@@ -1,6 +1,6 @@
 ElectroMenus - Full-Stack MERN Application
 
-ElectroEats is a modern, responsive, and fully localized food ordering platform built using the MERN stack (MongoDB, Express, React, Node.js) and styled with Tailwind CSS.
+ElectroMenus is a modern, responsive, and fully localized food ordering platform built using the MERN stack (MongoDB, Express, React, Node.js) and styled with Tailwind CSS.
 
 This project was designed with a scalable Model-View-Controller (MVC) architecture and features role-based access control (RBAC), secure JWT authentication, and dual-language support (English/Arabic).
 
